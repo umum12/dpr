@@ -18,10 +18,16 @@
 
   <main>
     <section class="card" aria-label="Pengaturan">
-      <label class="field">
-        <span>Nama perusahaan</span>
-        <input id="company" type="text" maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false">
-      </label>
+      <div class="firm">
+        <label class="field">
+          <span>Nama perusahaan</span>
+          <input id="company" type="text" maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        </label>
+        <label class="field eksall">
+          <span>EKS</span>
+          <select id="eksAll" aria-label="Isi semua EKS"></select>
+        </label>
+      </div>
       <div class="two">
         <label class="field"><span>Bulan</span><select id="month"></select></label>
         <label class="field"><span>Tahun</span><select id="year"></select></label>

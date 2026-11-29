@@ -1,6 +1,6 @@
 /* Service worker: cache-first untuk seluruh aset aplikasi. Semua path RELATIF (aman untuk subpath GitHub Pages).
  * Naikkan VERSION setiap kali aset berubah agar cache lama diganti. */
-var VERSION = 'dpr-v2';
+var VERSION = 'dpr-v3';
 var ASSETS = [
   './', 'index.html', 'style.css', 'logic.js', 'layout.js', 'render.js', 'app.js',
   'manifest.webmanifest', 'vendor/jspdf.umd.min.js',

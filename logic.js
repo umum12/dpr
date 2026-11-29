@@ -11,12 +11,13 @@
 
   function daysIn(year, month) { return new Date(year, month + 1, 0).getDate(); }
   function periodKey(year, month) { return year + '-' + String(month + 1).padStart(2, '0'); }
-  // Format sumber Excel: M/D/YY
+  // Format tampilan EDISI: DD/MM/YYYY (revisi 2; sebelumnya M/D/YY)
   function fmtDate(year, month, day) {
-    return (month + 1) + '/' + day + '/' + String(year % 100).padStart(2, '0');
+    return String(day).padStart(2, '0') + '/' + String(month + 1).padStart(2, '0') + '/' + year;
   }
 
-  function emptyRow() { return { eks: null, libur: false, ket: '' }; }
+  // Baris baru: EKS kosong, Keterangan default 'KIRIM' (revisi 4)
+  function emptyRow() { return { eks: null, libur: false, ket: 'KIRIM' }; }
   function normalizeRow(r) {
     r = r || {};
     var libur = r.libur === true;
@@ -31,7 +32,7 @@
     var n = daysIn(year, month);
     var saved = state.periods[periodKey(year, month)] || [];
     var rows = [];
-    for (var i = 0; i < n; i++) rows.push(normalizeRow(saved[i]));
+    for (var i = 0; i < n; i++) rows.push(saved[i] ? normalizeRow(saved[i]) : emptyRow());
     return rows;
   }
 
@@ -47,20 +48,25 @@
   function defaultState() {
     var periods = {};
     periods[periodKey(2024, 7)] = seedAugust2024();
-    return { company: DEFAULT_COMPANY, month: 7, year: 2024, periods: periods };
+    return { v: 2, company: DEFAULT_COMPANY, month: 7, year: 2024, periods: periods };
   }
 
   function sanitizeState(raw) {
     var def = defaultState();
     if (!raw || typeof raw !== 'object') return def;
-    var s = { company: def.company, month: def.month, year: def.year, periods: {} };
+    var s = { v: 2, company: def.company, month: def.month, year: def.year, periods: {} };
+    var migrate = raw.v !== 2;   // data v1: Keterangan kosong -> default 'KIRIM' (kecuali LIBUR)
     if (typeof raw.company === 'string') s.company = raw.company.slice(0, 80);
     if (Number.isInteger(raw.month) && raw.month >= 0 && raw.month <= 11) s.month = raw.month;
     if (Number.isInteger(raw.year) && raw.year >= YEAR_MIN && raw.year <= YEAR_MAX) s.year = raw.year;
     if (raw.periods && typeof raw.periods === 'object') {
       Object.keys(raw.periods).forEach(function (k) {
         if (/^\d{4}-(0[1-9]|1[0-2])$/.test(k) && Array.isArray(raw.periods[k])) {
-          s.periods[k] = raw.periods[k].slice(0, 31).map(normalizeRow);
+          s.periods[k] = raw.periods[k].slice(0, 31).map(function (r) {
+            var n = normalizeRow(r);
+            if (migrate && !n.libur && n.ket === '') n.ket = 'KIRIM';
+            return n;
+          });
         }
       });
     }
@@ -91,6 +97,11 @@
     row.eks = (v !== null && Number.isInteger(v) && v >= 0 && v <= EKS_MAX) ? v : null;
     return row;
   }
+  // Isi seluruh kolom EKS (baris LIBUR tetap kosong). Nilai tiap baris tetap bisa diedit sendiri.
+  function setAllEks(rows, value) {
+    rows.forEach(function (r) { setEks(r, value); });
+    return rows;
+  }
   function setKet(row, value) {
     if (row.libur) return row;
     row.ket = value === 'KIRIM' ? 'KIRIM' : '';
@@ -112,7 +123,7 @@
     daysIn: daysIn, periodKey: periodKey, fmtDate: fmtDate,
     getRows: getRows, defaultState: defaultState, sanitizeState: sanitizeState,
     loadState: loadState, saveState: saveState,
-    setLibur: setLibur, setEks: setEks, setKet: setKet, total: total,
+    setLibur: setLibur, setEks: setEks, setAllEks: setAllEks, setKet: setKet, total: total,
     titleText: titleText, fileName: fileName
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

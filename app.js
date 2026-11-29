@@ -36,9 +36,19 @@
   fillSelect($('month'), L.MONTHS.map(function (m, i) { return { v: i, t: m }; }), state.month);
   fillSelect($('year'), range(L.YEAR_MIN, L.YEAR_MAX).map(function (y) { return { v: y, t: y }; }), state.year);
   $('company').value = state.company;
+  var EKS_ALL = [{ v: '', t: '—' }].concat(range(0, L.EKS_MAX).map(function (n) { return { v: n, t: n }; }));
+  fillSelect($('eksAll'), EKS_ALL, '');
 
   $('company').addEventListener('input', function (e) { state.company = e.target.value; scheduleSave(); });
+  // Isi massal: menimpa EKS semua baris non-LIBUR; setelah itu tiap baris tetap bisa diedit sendiri.
+  $('eksAll').addEventListener('change', function (e) {
+    if (e.target.value === '') return;                 // '—' = tidak ada tindakan
+    L.setAllEks(rows, e.target.value);
+    rows.forEach(function (_, i) { syncRow(i); });
+    updateTotal(); commitRows(); scheduleSave();
+  });
   function onPeriodChange() {
+    $('eksAll').value = '';
     state.month = Number($('month').value); state.year = Number($('year').value);
     rows = L.getRows(state, state.year, state.month);   // periode baru -> baris kosong; periode lama -> data tersimpan
     renderRows(); scheduleSave();
@@ -71,7 +81,7 @@
       ttd.setAttribute('aria-label', 'TTD Pengirim tanggal ' + (i + 1));
       ket.setAttribute('aria-label', 'Keterangan tanggal ' + (i + 1));
       wrap.appendChild(cell('no', String(i + 1)));
-      wrap.appendChild(cell('', L.fmtDate(state.year, state.month, i + 1)));
+      wrap.appendChild(cell('dt', L.fmtDate(state.year, state.month, i + 1)));
       wrap.appendChild(cell('g', eks)); wrap.appendChild(cell('g', ttd)); wrap.appendChild(cell('g', ket));
       frag.appendChild(wrap);
       rowEls.push({ wrap: wrap, eks: eks, ttd: ttd, ket: ket });

@@ -6,11 +6,13 @@
   var L = (typeof module !== 'undefined' && module.exports) ? require('./logic.js') : root.DPRLogic;
 
   var PAGE = { w: 595.28, h: 841.89 };
-  var MARGIN = { left: 50.4, top: 54 };       // margin default Excel 0,7" / 0,75"
+  var MARGIN = { left: 0, top: 54 };          // left dihitung agar tabel rata tengah (di bawah)
   var ROW_H = 15;                             // tinggi baris default Calibri 11
   var COL_CH = [7.43, 15.29, 5.86, 44.71, 11.14];
   var COL_W = COL_CH.map(function (c) { return Math.round(c * 7) * 0.75; });
   var COL_X = [0]; COL_W.forEach(function (w, i) { COL_X.push(COL_X[i] + w); });
+  var TABLE_W = COL_X[5];
+  MARGIN.left = (PAGE.w - TABLE_W) / 2;       // rata tengah horizontal pada A4
   var SIZE = 11;
   var GRAY = '#BFBFBF';
 
@@ -95,7 +97,7 @@
     text(lr, 3, 3, '(' + '…'.repeat(27) + '.)', F.sign, 'center');
 
     var bottom = rowTop(lr + 1);
-    return { page: PAGE, ops: ops, bottom: bottom, fits: bottom <= PAGE.h - 54 && MARGIN.left + COL_X[5] <= PAGE.w - 36 };
+    return { page: PAGE, ops: ops, bottom: bottom, fits: bottom <= PAGE.h - 54 && TABLE_W <= PAGE.w - 72 };
   }
 
   var api = { build: build, PAGE: PAGE, COL_W: COL_W, GRAY: GRAY, SIZE: SIZE };
