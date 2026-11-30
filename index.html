@@ -3,7 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#1f3a5f">
+  <meta name="theme-color" content="#1f3a5f" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d141c" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
   <title>Tanda Terima DPR</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
@@ -11,53 +13,66 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="topbar">
+  <header class="appbar">
     <h1>Tanda Terima DPR</h1>
     <span id="saveState" class="save" role="status" aria-live="polite">Tersimpan</span>
   </header>
 
   <main>
-    <section class="card" aria-label="Pengaturan">
+    <section class="panel" aria-label="Pengaturan">
       <div class="firm">
         <label class="field">
           <span>Nama perusahaan</span>
-          <input id="company" type="text" maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false">
+          <input id="company" type="text" maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done">
         </label>
         <label class="field eksall">
           <span>EKS</span>
           <select id="eksAll" aria-label="Isi semua EKS"></select>
         </label>
       </div>
-      <div class="two">
-        <label class="field"><span>Bulan</span><select id="month"></select></label>
-        <label class="field"><span>Tahun</span><select id="year"></select></label>
+    </section>
+
+    <section class="panel period" aria-label="Periode">
+      <div class="pager">
+        <button id="prevMonth" type="button" class="nav" aria-label="Bulan sebelumnya">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="pick">
+          <select id="month" aria-label="Bulan"></select>
+          <select id="year" aria-label="Tahun"></select>
+        </div>
+        <button id="nextMonth" type="button" class="nav" aria-label="Bulan berikutnya">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div class="stats">
+        <span class="chip ok" id="statKirim">0 kirim</span>
+        <span class="chip" id="statLibur">0 libur</span>
+        <span class="chip warn" id="statWarn" hidden>0 belum lengkap</span>
+        <button id="jumpToday" type="button" class="chip action" hidden>Ke hari ini</button>
       </div>
     </section>
 
-    <section class="sheet" aria-label="Data harian">
-      <div class="grid head" role="row">
-        <span>NO</span><span>EDISI</span><span>EKS</span><span>TTD Pengirim</span><span>Keterangan</span>
-      </div>
-      <div id="rows"></div>
-      <div class="grid foot">
-        <span class="lbl">Total</span><strong id="total">0</strong><span></span><span></span>
-      </div>
-    </section>
+    <section id="rows" class="days" aria-label="Data harian"></section>
 
-    <p class="note">Data tersimpan otomatis di browser/perangkat ini saja. Menghapus data browser dapat menghapus data aplikasi.</p>
+    <p class="note">Data tersimpan otomatis di perangkat ini. Menghapus data browser akan menghapus data aplikasi.</p>
   </main>
 
-  <footer class="actionbar">
+  <footer class="dock">
+    <div class="tally" aria-live="polite">
+      <span>Total EKS</span>
+      <strong id="total">0</strong>
+    </div>
     <button id="btnPreview" class="primary" type="button">Pratinjau PDF</button>
   </footer>
 
-  <div id="modal" class="modal" hidden>
+  <div id="modal" class="modal" hidden role="dialog" aria-modal="true" aria-label="Pratinjau PDF">
     <div class="modal-bar">
       <button id="btnClose" type="button" class="ghost">Tutup</button>
       <strong>Pratinjau PDF</strong>
-      <span></span>
+      <button id="btnZoom" type="button" class="ghost" aria-pressed="false">Perbesar</button>
     </div>
-    <div class="modal-body"><canvas id="preview" aria-label="Pratinjau dokumen A4"></canvas></div>
+    <div id="modalBody" class="modal-body"><canvas id="preview" aria-label="Pratinjau dokumen A4"></canvas></div>
     <div class="modal-foot">
       <p id="modalMsg" class="msg" role="status"></p>
       <div class="btns">
